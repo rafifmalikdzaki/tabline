@@ -1,5 +1,6 @@
-use crate::cluster::rules::{canonicalize_url, extract_domain, mark_duplicates};
+use crate::cluster::rules::{canonicalize_url, extract_domain};
 use crate::models::{BridgeClientInfo, BridgeStatus, BrowserKind, TabRecord};
+use crate::store::AppStore;
 use chrono::Utc;
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
@@ -89,6 +90,10 @@ impl BridgeState {
         self.clients.keys().map(|k| (*k, true)).collect()
     }
 
+    pub fn has_client(&self, browser: BrowserKind) -> bool {
+        self.clients.contains_key(&browser)
+    }
+
     pub fn regenerate_token(&mut self) -> String {
         self.token = Uuid::new_v4().simple().to_string()[..12].to_string();
         self.token.clone()
@@ -105,7 +110,7 @@ impl BridgeState {
     }
 }
 
-pub fn spawn_bridge_server(state: Arc<RwLock<BridgeState>>) {
+pub fn spawn_bridge_server(state: Arc<RwLock<BridgeState>>, store: Arc<AppStore>) {
     tokio::spawn(async move {
         let port = state.read().await.port;
         let addr = format!("127.0.0.1:{port}");
@@ -116,8 +121,9 @@ pub fn spawn_bridge_server(state: Arc<RwLock<BridgeState>>) {
 
         while let Ok((stream, _)) = listener.accept().await {
             let shared = Arc::clone(&state);
+            let shared_store = Arc::clone(&store);
             tokio::spawn(async move {
-                let _ = handle_connection(stream, shared).await;
+                let _ = handle_connection(stream, shared, shared_store).await;
             });
         }
     });
@@ -126,6 +132,7 @@ pub fn spawn_bridge_server(state: Arc<RwLock<BridgeState>>) {
 async fn handle_connection(
     stream: TcpStream,
     state: Arc<RwLock<BridgeState>>,
+    store: Arc<AppStore>,
 ) -> Result<(), String> {
     let ws_stream = tokio_tungstenite::accept_async(stream)
         .await
@@ -183,7 +190,7 @@ async fn handle_connection(
                     continue;
                 }
                 let now_ms = Utc::now().timestamp_millis();
-                let mut normalized: Vec<TabRecord> = tabs
+                let normalized: Vec<TabRecord> = tabs
                     .into_iter()
                     .map(|t| {
                         let idle_minutes = if t.last_accessed_ms > 0 {
@@ -214,21 +221,25 @@ async fn handle_connection(
                     })
                     .collect();
 
+                let tab_count = normalized.len();
+                let _ = store.replace_browser_tabs(browser, &normalized);
+                let merged = store.load_live_tabs().unwrap_or(normalized);
+
                 let mut guard = state.write().await;
                 if let Some(client) = guard.clients.get_mut(&browser) {
-                    client.info.tab_count = normalized.len();
+                    client.info.tab_count = tab_count;
                 }
-                guard.live_tabs.retain(|t| t.browser != browser);
-                guard.live_tabs.append(&mut normalized);
-                mark_duplicates(&mut guard.live_tabs);
+                guard.live_tabs = merged;
             }
         }
     }
 
     if let Some(browser) = authed_browser {
+        let _ = store.replace_browser_tabs(browser, &[]);
+        let merged = store.load_live_tabs().unwrap_or_default();
         let mut guard = state.write().await;
         guard.clients.remove(&browser);
-        guard.live_tabs.retain(|t| t.browser != browser);
+        guard.live_tabs = merged;
     }
 
     writer_task.abort();

@@ -696,6 +696,12 @@ pub async fn focus_tab(
         .read()
         .await
         .send_to_browser(browser, &OutgoingBridgeCommand::FocusTab { tab_id: raw_id });
+    if sent {
+        let _ = state.store.mark_tab_active(&tab_id, browser);
+        if let Ok(reloaded) = state.store.load_live_tabs() {
+            state.bridge.write().await.live_tabs = reloaded;
+        }
+    }
     Ok(ActionOutcome {
         ok: sent,
         affected_tabs: if sent { 1 } else { 0 },
@@ -760,22 +766,33 @@ pub async fn discard_tabs(
             }
         }
     } else {
-        let bridge = state.bridge.read().await;
         let mut by_browser: HashMap<BrowserKind, Vec<String>> = HashMap::new();
-        for tab in &bridge.live_tabs {
-            if tab_ids.contains(&tab.id) && !tab.discarded {
-                saved_mb += tab.est_memory_mb;
-                affected += 1;
-                if let Some(raw_id) = tab.id.split(':').nth(1) {
-                    by_browser
-                        .entry(tab.browser)
-                        .or_default()
-                        .push(raw_id.to_string());
+        {
+            let bridge = state.bridge.read().await;
+            for tab in &bridge.live_tabs {
+                if tab_ids.contains(&tab.id) && !tab.discarded {
+                    saved_mb += tab.est_memory_mb;
+                    affected += 1;
+                    if let Some(raw_id) = tab.id.split(':').nth(1) {
+                        by_browser
+                            .entry(tab.browser)
+                            .or_default()
+                            .push(raw_id.to_string());
+                    }
                 }
             }
+            for (browser, ids) in &by_browser {
+                bridge.send_to_browser(
+                    *browser,
+                    &OutgoingBridgeCommand::DiscardTabs {
+                        tab_ids: ids.clone(),
+                    },
+                );
+            }
         }
-        for (browser, ids) in by_browser {
-            bridge.send_to_browser(browser, &OutgoingBridgeCommand::DiscardTabs { tab_ids: ids });
+        let _ = state.store.mark_tabs_discarded(&tab_ids);
+        if let Ok(reloaded) = state.store.load_live_tabs() {
+            state.bridge.write().await.live_tabs = reloaded;
         }
     }
 
@@ -811,22 +828,28 @@ pub async fn close_tabs(
         });
         crate::cluster::rules::mark_duplicates(&mut tabs);
     } else {
-        let bridge = state.bridge.read().await;
         let mut by_browser: HashMap<BrowserKind, Vec<String>> = HashMap::new();
-        for tab in &bridge.live_tabs {
-            if tab_ids.contains(&tab.id) {
-                saved_mb += tab.est_memory_mb;
-                affected += 1;
-                if let Some(raw_id) = tab.id.split(':').nth(1) {
-                    by_browser
-                        .entry(tab.browser)
-                        .or_default()
-                        .push(raw_id.to_string());
+        {
+            let bridge = state.bridge.read().await;
+            for tab in &bridge.live_tabs {
+                if tab_ids.contains(&tab.id) {
+                    saved_mb += tab.est_memory_mb;
+                    affected += 1;
+                    if let Some(raw_id) = tab.id.split(':').nth(1) {
+                        by_browser
+                            .entry(tab.browser)
+                            .or_default()
+                            .push(raw_id.to_string());
+                    }
                 }
             }
+            for (browser, ids) in by_browser {
+                bridge.send_to_browser(browser, &OutgoingBridgeCommand::CloseTabs { tab_ids: ids });
+            }
         }
-        for (browser, ids) in by_browser {
-            bridge.send_to_browser(browser, &OutgoingBridgeCommand::CloseTabs { tab_ids: ids });
+        let _ = state.store.delete_live_tabs(&tab_ids);
+        if let Ok(reloaded) = state.store.load_live_tabs() {
+            state.bridge.write().await.live_tabs = reloaded;
         }
     }
 
@@ -862,28 +885,34 @@ pub async fn apply_group(
         });
     }
 
-    let bridge = state.bridge.read().await;
+    let _ = state.store.update_tab_group(&tab_ids, Some(&name));
     let mut by_browser: HashMap<BrowserKind, Vec<String>> = HashMap::new();
-    for tab in &bridge.live_tabs {
-        if tab_ids.contains(&tab.id) {
-            if let Some(raw_id) = tab.id.split(':').nth(1) {
-                by_browser
-                    .entry(tab.browser)
-                    .or_default()
-                    .push(raw_id.to_string());
+    let mut count = 0usize;
+    {
+        let mut guard = state.bridge.write().await;
+        if let Ok(reloaded) = state.store.load_live_tabs() {
+            guard.live_tabs = reloaded;
+        }
+        for tab in &guard.live_tabs {
+            if tab_ids.contains(&tab.id) {
+                if let Some(raw_id) = tab.id.split(':').nth(1) {
+                    by_browser
+                        .entry(tab.browser)
+                        .or_default()
+                        .push(raw_id.to_string());
+                }
             }
         }
-    }
-    let mut count = 0usize;
-    for (browser, ids) in by_browser {
-        count += ids.len();
-        bridge.send_to_browser(
-            browser,
-            &OutgoingBridgeCommand::GroupTabs {
-                name: name.clone(),
-                tab_ids: ids,
-            },
-        );
+        for (browser, ids) in by_browser {
+            count += ids.len();
+            guard.send_to_browser(
+                browser,
+                &OutgoingBridgeCommand::GroupTabs {
+                    name: name.clone(),
+                    tab_ids: ids,
+                },
+            );
+        }
     }
 
     Ok(ActionOutcome {
