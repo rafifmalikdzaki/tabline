@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" width="220" height="56" role="img" aria-label="tabline">
+  <rect x="6" y="8" width="40" height="40" rx="10" fill="#17201e"/>
+  <rect x="14" y="21" width="24" height="5" rx="2.5" fill="#f4f3ef"/>
+  <rect x="14" y="31" width="15" height="5" rx="2.5" fill="#d14d2b"/>
+  <text x="58" y="39" font-family="system-ui, -apple-system, 'Plus Jakarta Sans', sans-serif" font-size="34" font-weight="700" letter-spacing="-1.2" fill="#161614">tabline</text>
+</svg>
