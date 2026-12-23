@@ -59,6 +59,7 @@ git clone https://github.com/rafifmalikdzaki/tabline.git && cd tabline && pnpm i
 <p align="center">
   <a href="#architecture">Architecture</a> ·
   <a href="#models--search">Models &amp; search</a> ·
+  <a href="#mcp-server--skills">MCP &amp; skills</a> ·
   <a href="#companion-extensions">Extensions</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#internals-guides">Internals guides</a>
@@ -103,8 +104,10 @@ Tauri 2.0 Rust Core (src-tauri/src/)
    ├── providers/  DecisionProvider, EmbeddingProvider, GroupNamingProvider
    ├── gemini/     gemini-decision-2 & gemini-embedding-2 REST clients
    ├── search/     Elasticsearch bulk/query, fuzzy BM25, vector RRF fusion
-   ├── store/      SQLite persistence (snapshots, rules, settings, embeddings)
+   ├── store/      SQLite WAL persistence (live_tabs, snapshots, rules, settings, embeddings)
    ├── bridge/     Loopback WebSocket server (127.0.0.1:47821, token auth)
+   ├── control/    Loopback TCP control relay (127.0.0.1:47822, runtime.json 0600)
+   ├── mcp/        Native Rust stdio MCP server (16 tools, 7 resources, 3 prompts)
    └── ipc/        Typed Tauri commands
    ▲
    │  ws://127.0.0.1:47821 (token-authenticated)
@@ -112,6 +115,39 @@ extension/
    ├── chromium/   MV3 bridge (Chrome, Brave, Chromium, Edge)
    └── firefox/    Firefox WebExtension adapter
 ```
+
+## MCP Server & Skills
+
+`tabline-mcp` is a standalone Rust stdio binary that shares the SQLite WAL database (`live_tabs`, `snapshots`, `rules`, `settings`, `tab_embeddings`) with the desktop app and forwards live actions (`open_tab`, `create_group`, `suspend_tabs`) over the loopback control relay when `tabline` is running.
+
+- **16 tools** covering overview, filtered tabs, assigned/auto groups, hybrid fuzzy search (including archived snapshots), topic knowledge graph, browsers/profiles, snapshots, rules, triage, safe grouping, and snapshot-first suspension (`dryRun: true` by default; no `close_tabs` tool).
+- **7 resources** (`tabline://overview`, `tabs`, `groups`, `browsers`, `snapshots`, `rules`, `graph`) and **3 prompts** (`find-research-context`, `audit-browser-memory`, `organize-tabs`).
+- Honest `"source": "live" | "sample"` labeling on every tab-bearing payload.
+
+```bash
+pnpm mcp:build
+```
+
+Add to your MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "tabline": {
+      "command": "/ABS/PATH/TO/tabline/src-tauri/target/release/tabline-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+Install the companion Agent Skills (`skills/tabline` and `skills/tabline-setup`):
+
+```bash
+npx skills add rafifmalikdzaki/tabline
+```
+
+See [`docs/architecture/07-mcp-and-skills.md`](docs/architecture/07-mcp-and-skills.md) for the process topology, WAL group-preservation rules, and security boundaries.
 
 ## Companion Extensions
 
@@ -147,6 +183,7 @@ cd src-tauri && cargo test && cargo check --all-targets
 - [`docs/architecture/04-clustering-engine.md`](docs/architecture/04-clustering-engine.md) — URL normalization, TF-IDF cosine, and Union-Find
 - [`docs/architecture/05-session-storage.md`](docs/architecture/05-session-storage.md) — Read-only browser profile discovery
 - [`docs/architecture/06-provider-traits-and-graph.md`](docs/architecture/06-provider-traits-and-graph.md) — Provider-agnostic traits, lasso/box graph selection, and convex group halos
+- [`docs/architecture/07-mcp-and-skills.md`](docs/architecture/07-mcp-and-skills.md) — Native Rust stdio MCP server, SQLite WAL live state, control relay, and agent skills
 
 ## License
 

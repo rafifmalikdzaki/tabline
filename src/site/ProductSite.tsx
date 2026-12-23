@@ -106,6 +106,11 @@ const LEARNING_GUIDES = [
     title: 'Provider traits & lasso graph',
     summary: 'Agnostic AI interfaces, ray-casting lasso selection, and convex group halos.',
   },
+  {
+    file: '07-mcp-and-skills.md',
+    title: 'MCP server & agent skills',
+    summary: 'Native Rust stdio MCP binary, SQLite WAL live state, loopback control relay, and installable skills.',
+  },
 ];
 
 function BrandMark() {
@@ -622,7 +627,7 @@ export function ProductSite() {
               Internals documentation
             </h2>
             <p className="mt-2 max-w-[60ch] text-[15px] text-[var(--ink-secondary)]">
-              Six concise notes in <code className="font-mono-tech text-[13px]">docs/architecture/</code> explain how every subsystem works under the hood.
+              Seven concise notes in <code className="font-mono-tech text-[13px]">docs/architecture/</code> explain how every subsystem works under the hood.
             </p>
             <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {LEARNING_GUIDES.map((g) => (
@@ -660,7 +665,7 @@ export function ProductSite() {
                 Run from source in minutes
               </h2>
               <p className="mt-2 text-[14px] leading-[1.6] text-[var(--ink-secondary)]">
-                Runs offline immediately with fuzzy BM25 and sample tabs. Add <code className="font-mono-tech text-[12px]">GEMINI_API_KEY</code> in <code className="font-mono-tech text-[12px]">.env</code> for Gemini Decisions and Embedding 2, and optionally start Elasticsearch with Docker Compose.
+                Runs offline immediately with fuzzy BM25 and sample tabs. Add <code className="font-mono-tech text-[12px]">GEMINI_API_KEY</code> in <code className="font-mono-tech text-[12px]">.env</code> for Gemini Decisions and Embedding 2, or connect agents via <code className="font-mono-tech text-[12px]">tabline-mcp</code> and <code className="font-mono-tech text-[12px]">skills/tabline</code>.
               </p>
               <div className="mt-5 flex flex-wrap gap-4 text-[13px] text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1.5">
