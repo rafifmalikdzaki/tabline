@@ -16,6 +16,8 @@
     "test:watch": "vitest",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
+    "mcp:build": "cargo build --manifest-path src-tauri/Cargo.toml --bin tabline-mcp --release",
+    "mcp:dev": "cargo run --manifest-path src-tauri/Cargo.toml --bin tabline-mcp --",
     "check:attribution": "node scripts/check-attribution.mjs"
   },
   "dependencies": {

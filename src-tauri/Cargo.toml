@@ -10,6 +10,14 @@ license = "MIT"
 name = "tabline_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[[bin]]
+name = "tabline"
+path = "src/main.rs"
+
+[[bin]]
+name = "tabline-mcp"
+path = "src/bin/tabline-mcp.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
