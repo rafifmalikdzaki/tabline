@@ -1,10 +1,12 @@
 pub mod bridge;
 pub mod browsers;
 pub mod cluster;
+pub mod control;
 pub mod env;
 pub mod fixtures;
 pub mod gemini;
 pub mod ipc;
+pub mod mcp;
 pub mod models;
 pub mod monitor;
 pub mod providers;
@@ -35,7 +37,7 @@ pub fn run() {
     let env = Arc::new(load_env_config());
 
     let app_state = AppState {
-        store,
+        store: Arc::clone(&store),
         monitor,
         bridge: Arc::clone(&bridge),
         demo_tabs,
@@ -46,8 +48,12 @@ pub fn run() {
         .manage(app_state)
         .setup(move |_app| {
             let b = Arc::clone(&bridge);
+            let s = Arc::clone(&store);
+            let d = data_dir.clone();
             tauri::async_runtime::spawn(async move {
-                spawn_bridge_server(b);
+                let rt_handle = tokio::runtime::Handle::current();
+                spawn_bridge_server(Arc::clone(&b), Arc::clone(&s));
+                control::spawn_control_server(d, b, s, rt_handle);
             });
             Ok(())
         })
