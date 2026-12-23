@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "tabline bridge",
+  "version": "0.1.0",
+  "description": "Connects live Firefox tabs to the local tabline desktop app over loopback WebSocket.",
+  "permissions": ["tabs", "storage", "alarms"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tabline-bridge@dzakirm.dev"
+    }
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "tabline bridge",
+    "default_popup": "popup.html"
+  }
+}

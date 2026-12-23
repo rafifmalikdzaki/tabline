@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>tabline bridge</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <span class="dot"></span>
+      <strong>tabline</strong>
+      <span id="status" class="status">Disconnected</span>
+    </header>
+    <main class="body">
+      <label for="token">Pairing token</label>
+      <input id="token" type="text" placeholder="Paste token from Browsers view" autocomplete="off" />
+      <label for="port">Port</label>
+      <input id="port" type="number" value="47821" min="1024" max="65535" />
+      <div class="actions">
+        <button id="connect" type="button">Connect</button>
+        <button id="sync" type="button" class="secondary">Sync tabs</button>
+      </div>
+      <p id="feedback" class="feedback"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

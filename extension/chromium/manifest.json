@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "tabline bridge",
+  "version": "0.1.0",
+  "description": "Connects live browser tabs to the local tabline desktop app over loopback WebSocket.",
+  "permissions": ["tabs", "tabGroups", "storage", "alarms"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "tabline bridge",
+    "default_popup": "popup.html"
+  }
+}
