@@ -1,0 +1,31 @@
+[package]
+name = "tabline"
+version = "0.1.0"
+description = "Multi-browser tab organizer, resource monitor, and clustering workbench"
+authors = ["Dzaki Rafif Malik <malikdzaki16@gmail.com>"]
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "tabline_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "net", "time"] }
+tokio-tungstenite = "0.26"
+futures-util = "0.3"
+sysinfo = "0.33"
+rusqlite = { version = "0.34", features = ["bundled"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+dirs = "6"
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+regex = "1"
