@@ -1,0 +1,37 @@
+:root {
+  /* Architectural paper + anodized pine + kiln vermilion */
+  --bg-canvas: #f4f3ef;
+  --bg-rail: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-inset: #ebe9e2;
+  --bg-ink: #17201e;
+
+  --accent-pine: #204e46;
+  --accent-pine-soft: #e3ede9;
+  --accent-vermilion: #d14d2b;
+  --accent-vermilion-soft: #f9e6df;
+  --accent-amber: #b8821d;
+  --accent-slate: #4d5c62;
+
+  --ink-primary: #161614;
+  --ink-secondary: #46453f;
+  --ink-muted: #6c6a61;
+  --ink-inverse: #f4f3ef;
+
+  --line: #e2dfd7;
+  --line-strong: #c8c4b8;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Muted, honest per-browser accents */
+  --browser-chrome: #204e46;
+  --browser-brave: #d14d2b;
+  --browser-firefox: #b8821d;
+  --browser-chromium: #4d5c62;
+}

@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@source "..";
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-pine);
+  outline-offset: 2px;
+}
+
+/* Subtle horizontal scroll container without native bars */
+.no-scrollbar {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Architectural hairline range control */
+input[type='range'].tabline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  outline: none;
+}
+
+input[type='range'].tabline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--bg-ink);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--bg-ink);
+  cursor: pointer;
+}
+
+input[type='range'].tabline-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--bg-ink);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--bg-ink);
+  cursor: pointer;
+}
+
+/* Subtle drafting paper surface for hero showcase only */
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(22, 22, 20, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 22, 20, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
